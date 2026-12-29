@@ -21,6 +21,7 @@ func main() {
 		githubapi.LGTMPlugin,
 		githubapi.AssignPlugin,
 		githubapi.LabelPlugin,
+		githubapi.HoldPlugin,
 	} {
 		render("docs/plugins/"+plugin.Name+".md", commandPluginTmpl, plugin)
 	}
