@@ -49,7 +49,7 @@ categories:
         description: Needs documentation updates before merging
       - name: needs-approval
       - name: hold
-        description: A hold command has been issued to prevent merging (/hold is not implemented for prow-lite)
+        description: A hold command has been issued to prevent merging
 
   - name: priority
     category_color: 0052cc

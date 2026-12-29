@@ -109,6 +109,8 @@ func buildDispatchTable(minApprovals int, categories map[string][]string) []comm
 				unlabel(command, event, client, logger)
 			},
 		},
+		{def: holdCommand, handler: hold},
+		{def: unholdCommand, handler: unhold},
 	}
 
 	for category, labels := range categories {
@@ -209,6 +211,29 @@ var LabelPlugin = CommandPlugin{
 	},
 	Notes: []string{
 		"When `labels.yml` is configured, category-specific commands are generated automatically: `/<category> <label>` adds `<category>/<label>` and `/un<category> <label>` removes it. For example, `/kind bug` adds the `kind/bug` label and `/unkind bug` removes it.",
+	},
+}
+
+var holdCommand = CommandDef{
+	Triggers:    []string{"/hold"},
+	Description: "Adds the `do-not-merge/hold` label to the issue or PR.",
+	Usage:       "/hold",
+}
+
+var unholdCommand = CommandDef{
+	Triggers:    []string{"/unhold"},
+	Description: "Removes the `do-not-merge/hold` label from the issue or PR.",
+	Usage:       "/unhold",
+}
+
+// HoldPlugin documents the hold/unhold command group.
+var HoldPlugin = CommandPlugin{
+	Name:        "hold",
+	Description: "Places and removes holds on issues and pull requests via slash commands.",
+	Trigger:     "GitHub `issue_comment` webhook event.",
+	Commands:    []CommandDef{holdCommand, unholdCommand},
+	Labels: []LabelDef{
+		{Name: holdLabel, Meaning: "PR is on hold and should not be merged."},
 	},
 }
 
