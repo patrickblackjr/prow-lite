@@ -109,6 +109,26 @@ func buildDispatchTable(minApprovals int, categories map[string][]string) []comm
 				unlabel(command, event, client, logger)
 			},
 		},
+		{
+			def: CommandDef{
+				Triggers:    []string{"/close"},
+				Description: "Closes the issue or pull request.",
+				Usage:       "/close",
+			},
+			handler: func(_ string, event *github.IssueCommentEvent, client *github.Client, logger *slog.Logger) {
+				closeIssue(event, client, logger)
+			},
+		},
+		{
+			def: CommandDef{
+				Triggers:    []string{"/reopen"},
+				Description: "Reopens a closed issue or pull request.",
+				Usage:       "/reopen",
+			},
+			handler: func(_ string, event *github.IssueCommentEvent, client *github.Client, logger *slog.Logger) {
+				reopenIssue(event, client, logger)
+			},
+		},
 	}
 
 	for category, labels := range categories {
@@ -209,6 +229,25 @@ var LabelPlugin = CommandPlugin{
 	},
 	Notes: []string{
 		"When `labels.yml` is configured, category-specific commands are generated automatically: `/<category> <label>` adds `<category>/<label>` and `/un<category> <label>` removes it. For example, `/kind bug` adds the `kind/bug` label and `/unkind bug` removes it.",
+	},
+}
+
+// ClosePlugin documents the close/reopen command group.
+var ClosePlugin = CommandPlugin{
+	Name:        "close",
+	Description: "Closes and reopens issues and pull requests via slash commands.",
+	Trigger:     "GitHub `issue_comment` webhook event.",
+	Commands: []CommandDef{
+		{
+			Triggers:    []string{"/close"},
+			Description: "Closes the issue or pull request.",
+			Usage:       "/close",
+		},
+		{
+			Triggers:    []string{"/reopen"},
+			Description: "Reopens a closed issue or pull request.",
+			Usage:       "/reopen",
+		},
 	},
 }
 

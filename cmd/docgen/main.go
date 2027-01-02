@@ -21,6 +21,7 @@ func main() {
 		githubapi.LGTMPlugin,
 		githubapi.AssignPlugin,
 		githubapi.LabelPlugin,
+		githubapi.ClosePlugin,
 	} {
 		render("docs/plugins/"+plugin.Name+".md", commandPluginTmpl, plugin)
 	}
@@ -39,6 +40,7 @@ func render(path, tmpl string, data any) {
 		panic(err)
 	}
 	if err := template.Must(template.New("").Funcs(funcs).Parse(tmpl)).Execute(f, data); err != nil {
+		_ = f.Close()
 		panic(err)
 	}
 	if err := f.Close(); err != nil {
