@@ -95,6 +95,21 @@ func TestCommandPluginTemplate_Label(t *testing.T) {
 	assert.NotContains(t, content, "## Pull Request Lifecycle Events")
 }
 
+func TestCommandPluginTemplate_Close(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "close.md")
+	render(path, commandPluginTmpl, githubapi.ClosePlugin)
+
+	got, err := os.ReadFile(path)
+	require.NoError(t, err)
+	content := string(got)
+
+	assert.Contains(t, content, "AUTO-GENERATED")
+	assert.Contains(t, content, "/close")
+	assert.Contains(t, content, "/reopen")
+	assert.NotContains(t, content, "## Pull Request lifecycle events")
+	assert.NotContains(t, content, "## Labels")
+}
+
 func TestLabelsyncTemplate(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "labelsync.md")
 	render(path, labelsyncTmpl, labelsync.Plugin)
@@ -114,17 +129,19 @@ func TestLabelsyncTemplate(t *testing.T) {
 }
 
 func TestMain_CreatesFiles(t *testing.T) {
+	dir := t.TempDir()
 	orig, err := os.Getwd()
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = os.Chdir(orig) })
 
-	require.NoError(t, os.Chdir(t.TempDir()))
+	require.NoError(t, os.Chdir(dir))
 	main()
 
 	for _, path := range []string{
 		"docs/plugins/lgtm.md",
 		"docs/plugins/assign.md",
 		"docs/plugins/label.md",
+		"docs/plugins/close.md",
 		"docs/plugins/labelsync.md",
 	} {
 		content, err := os.ReadFile(path)
